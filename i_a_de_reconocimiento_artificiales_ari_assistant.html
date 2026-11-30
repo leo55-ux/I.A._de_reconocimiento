@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I.A de Reconocimiento Artificiales | ARI Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF para generar y descargar el expediente PDF real al instante -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Orbitron & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            cyberbg: '#070b14',
+            cybercard: '#0d1526',
+            neoncyan: '#00f3ff',
+            neonpink: '#ff00e5',
+            neonblue: '#3b82f6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(255, 0, 229, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Efecto Neón Brillante para el Título Principal */
+    .neon-title {
+      color: #ffffff;
+      text-shadow:
+        0 0 7px #00f3ff,
+        0 0 18px #00f3ff,
+        0 0 35px #0099ff,
+        0 0 65px #ff00e5;
+      animation: neonPulse 3.5s ease-in-out infinite alternate;
+    }
+
+    .neon-subtitle {
+      color: #00f3ff;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.8), 0 0 22px rgba(0, 243, 255, 0.4);
+    }
+
+    @keyframes neonPulse {
+      0% {
+        text-shadow:
+          0 0 6px #00f3ff,
+          0 0 15px #00f3ff,
+          0 0 30px #0088ff,
+          0 0 55px #ff00e5;
+      }
+      100% {
+        text-shadow:
+          0 0 10px #00f3ff,
+          0 0 24px #00f3ff,
+          0 0 45px #00b3ff,
+          0 0 80px #ff00e5;
+      }
+    }
+
+    /* Tarjetas con borde iluminado */
+    .cyber-card {
+      background: rgba(13, 21, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 243, 255, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(0, 243, 255, 0.04);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cyber-card:hover {
+      border-color: rgba(0, 243, 255, 0.65);
+      box-shadow: 0 10px 36px rgba(0, 243, 255, 0.14), inset 0 0 20px rgba(0, 243, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Animación de escaneo láser en la ilustración SVG */
+    @keyframes scanLine {
+      0%, 100% { transform: translateY(0px); opacity: 0.9; }
+      50% { transform: translateY(155px); opacity: 1; }
+    }
+    .scanner-beam {
+      animation: scanLine 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-illustration {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="sticky top-0 z-50 bg-[#070b14]/85 backdrop-blur-md border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_12px_#00f3ff] animate-pulse"></span>
+        <span class="font-display font-bold text-sm sm:text-base tracking-wider text-white">
+          ARI <span class="text-cyan-400">ASSISTANT</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#proyecto" class="hover:text-cyan-400 transition">Proyecto</a>
+        <a href="#componentes" class="hover:text-cyan-400 transition">Componentes</a>
+        <a href="#diagrama" class="hover:text-cyan-400 transition">Funcionamiento</a>
+        <a href="#pruebas" class="hover:text-cyan-400 transition">Pruebas y Mejoras</a>
+        <a href="#conclusion" class="hover:text-cyan-400 transition">Conclusión</a>
+        <a href="#equipo" class="hover:text-cyan-400 transition">Equipo</a>
+        <a href="#recursos" class="px-3.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition font-semibold">
+          Video & PDF
+        </a>
+      </nav>
+
+      <!-- Botón rápido móvil -->
+      <a href="#recursos" class="md:hidden px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-semibold">
+        Video & PDF
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION: Título Neón + Imagen Alusiva a Lado -->
+  <section id="inicio" class="relative pt-12 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Etiqueta Institucional -->
+      <div class="inline-flex flex-wrap items-center gap-2 px-4 py-2 rounded-2xl bg-slate-900/90 border border-cyan-500/30 text-xs sm:text-sm text-cyan-300 mb-8 shadow-[0_0_20px_rgba(0,243,255,0.1)]">
+        <span class="font-semibold text-white">CBTis No. 144</span>
+        <span class="text-slate-500">•</span>
+        <span>5°A Inteligencia Artificial - Matutino</span>
+        <span class="text-slate-500 hidden sm:inline">•</span>
+        <span class="text-pink-400 font-medium">Automatiza Procesos con Inteligencia Artificial</span>
+      </div>
+
+      <!-- Contenedor Horizontal (Título Neón a la izquierda + Imagen Alusiva a la derecha) -->
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12">
+        
+        <!-- Columna Izquierda: Título Neón y Descripción -->
+        <div class="w-full lg:w-3/5 text-center lg:text-left">
+          <p class="font-display text-sm sm:text-base uppercase tracking-[0.25em] neon-subtitle font-bold mb-3">
+            PROYECTO DE VISIÓN POR COMPUTADORA • ARI ASSISTANT
+          </p>
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight neon-title mb-6">
+            I.A de Reconocimiento Artificiales
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+            Plataforma web inteligente impulsada por <strong class="text-cyan-400">Machine Learning</strong> que utiliza la cámara de tu dispositivo móvil para escanear, identificar y anunciar en tiempo real objetos cotidianos como billetes, puertas, personas y balones mediante texto y síntesis de voz.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+            <a href="#proyecto" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-sm sm:text-base shadow-[0_0_25px_rgba(0,243,255,0.45)] hover:brightness-110 transition">
+              Explorar Expediente
+            </a>
+            <a href="#recursos" class="px-6 py-3.5 rounded-xl bg-slate-900/90 border border-pink-500/60 text-pink-300 font-semibold text-sm sm:text-base shadow-[0_0_20px_rgba(255,0,229,0.2)] hover:bg-pink-500/20 transition">
+              Ver Video y Descargar PDF
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Ilustración Alusiva Neón de Reconocimiento Visual IA -->
+        <div class="w-full lg:w-2/5 flex justify-center">
+          <div class="relative w-full max-w-[360px] sm:max-w-[400px] float-illustration">
+            <!-- Resplandor ambiental trasero -->
+            <div class="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cyan-500/30 via-blue-600/20 to-pink-500/30 blur-2xl"></div>
+            
+            <!-- SVG Futurista de Escaneo Inteligente con Cámara Móvil e IA -->
+            <div class="relative rounded-3xl bg-[#0a1120]/95 border border-cyan-400/50 p-5 shadow-[0_0_40px_rgba(0,243,255,0.25)]">
+              <svg viewBox="0 0 360 320" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración futurista de Inteligencia Artificial escaneando objetos con cámara">
+                <defs>
+                  <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00f3ff" />
+                    <stop offset="50%" stop-color="#3b82f6" />
+                    <stop offset="100%" stop-color="#ff00e5" />
+                  </linearGradient>
+                  <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00f3ff" stop-opacity="0" />
+                    <stop offset="50%" stop-color="#00f3ff" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#ff00e5" stop-opacity="0" />
+                  </linearGradient>
+                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <!-- Fondo retícula tecnológica -->
+                <rect x="10" y="10" width="340" height="300" rx="20" fill="#060b16" stroke="url(#neonGrad)" stroke-width="2" />
+                
+                <!-- Esquinas de visor de cámara (Viewfinder) -->
+                <path d="M35 60 V35 H60" stroke="#00f3ff" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
+                <path d="M300 35 H325 V60" stroke="#00f3ff" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
+                <path d="M35 235 V260 H60" stroke="#ff00e5" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
+                <path d="M300 260 H325 V235" stroke="#ff00e5" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
+
+                <!-- Ojo / Lente Central de Visión Artificial -->
+                <circle cx="180" cy="145" r="74" stroke="#00f3ff" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.7" />
+                <circle cx="180" cy="145" r="56" stroke="#ff00e5" stroke-width="2" opacity="0.85" />
+                <circle cx="180" cy="145" r="38" fill="#0d1b36" stroke="#00f3ff" stroke-width="2.5" filter="url(#glow)" />
+                
+                <!-- Pupila y nodos neuronales internos -->
+                <circle cx="180" cy="145" r="16" fill="url(#neonGrad)" filter="url(#glow)" />
+                <circle cx="174" cy="139" r="5" fill="#ffffff" opacity="0.9" />
+
+                <!-- Nodos laterales de Red Neuronal -->
+                <circle cx="68" cy="105" r="6" fill="#00f3ff" filter="url(#glow)" />
+                <circle cx="68" cy="185" r="6" fill="#ff00e5" filter="url(#glow)" />
+                <circle cx="292" cy="105" r="6" fill="#ff00e5" filter="url(#glow)" />
+                <circle cx="292" cy="185" r="6" fill="#00f3ff" filter="url(#glow)" />
+
+                <line x1="74" y1="105" x2="124" y2="128" stroke="#00f3ff" stroke-width="1.5" opacity="0.7" />
+                <line x1="74" y1="185" x2="124" y2="162" stroke="#ff00e5" stroke-width="1.5" opacity="0.7" />
+                <line x1="286" y1="105" x2="236" y2="128" stroke="#ff00e5" stroke-width="1.5" opacity="0.7" />
+                <line x1="286" y1="185" x2="236" y2="162" stroke="#00f3ff" stroke-width="1.5" opacity="0.7" />
+
+                <!-- Etiquetas flotantes de detección -->
+                <rect x="36" y="42" width="96" height="22" rx="6" fill="#00f3ff" fill-opacity="0.16" stroke="#00f3ff" stroke-width="1" />
+                <text x="84" y="56" fill="#00f3ff" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">ML VISION: ON</text>
+
+                <rect x="222" y="42" width="102" height="22" rx="6" fill="#ff00e5" fill-opacity="0.16" stroke="#ff00e5" stroke-width="1" />
+                <text x="273" y="56" fill="#ff66f0" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">99.4% MATCH</text>
+
+                <!-- Línea de Escaneo Láser Animada -->
+                <g class="scanner-beam">
+                  <rect x="32" y="65" width="296" height="3" fill="url(#laserGrad)" filter="url(#glow)" />
+                </g>
+
+                <!-- Barra inferior de estado dentro de la ilustración -->
+                <rect x="45" y="268" width="270" height="28" rx="8" fill="#0d192e" stroke="#00f3ff" stroke-opacity="0.4" />
+                <circle cx="65" cy="282" r="5" fill="#10b981" />
+                <text x="188" y="286" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">OBJETO DETECTADO • VOZ ACTIVA</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 1: RESUMEN DEL PROYECTO (4 PREGUNTAS CLAVE) -->
+  <section id="proyecto" class="py-14 sm:py-20 border-t border-cyan-500/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-cyan-400 font-display text-xs tracking-widest uppercase font-bold">01 • Descripción General</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">¿De qué trata el proyecto?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1 -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8">
+          <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-cyan-300 mb-3">¿En qué consiste el proyecto?</h3>
+          <p class="text-slate-300 leading-relaxed">
+            En una página web interactiva que detecta objetos cotidianos como <strong>puertas, billetes, personas, balones</strong>, entre otros. Mediante algoritmos de <strong>Machine Learning</strong>, analiza la imagen y le comunica al usuario exactamente qué objeto es.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8">
+          <div class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-400/40 flex items-center justify-center text-pink-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-pink-300 mb-3">¿Qué problema o necesidad busca resolver?</h3>
+          <p class="text-slate-300 leading-relaxed">
+            Busca resolver la necesidad de <strong>clasificar y detectar objetos</strong> de manera rápida, automatizada y accesible desde cualquier dispositivo con cámara, apoyando la identificación visual inmediata.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-400/40 flex items-center justify-center text-blue-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-blue-300 mb-3">¿Cuál es su objetivo?</h3>
+          <p class="text-slate-300 leading-relaxed">
+            <strong>Clasificar y detectar todo tipo de objetos</strong> con alta precisión utilizando inteligencia artificial entrenable directamente desde el navegador web.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-emerald-300 mb-3">¿Cómo funciona?</h3>
+          <p class="text-slate-300 leading-relaxed">
+            Por medio de la <strong>cámara de un dispositivo móvil</strong> y un programa de <strong>Machine Learning</strong>, escanea el objeto frente al lente para identificarlo y anunciar qué objeto es, <strong>tanto en texto en pantalla como diciendo su nombre en voz alta</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: LISTA DE MATERIALES Y COMPONENTES -->
+  <section id="componentes" class="py-14 sm:py-20 border-t border-cyan-500/15 bg-slate-950/40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-pink-400 font-display text-xs tracking-widest uppercase font-bold">02 • Arquitectura Hardware & Software</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Lista de Materiales y Componentes</h2>
+      </div>
+
+      <div class="cyber-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-cyan-500/10 border-b border-cyan-500/30 font-display text-xs sm:text-sm uppercase tracking-wider text-cyan-300">
+                <th class="py-4 px-6">Componente</th>
+                <th class="py-4 px-6 text-center">Cantidad</th>
+                <th class="py-4 px-6">Función dentro del Sistema</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-sm sm:text-base">
+              <tr class="hover:bg-cyan-500/5 transition">
+                <td class="py-5 px-6 font-semibold text-white flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shrink-0">
+                    📱
+                  </span>
+                  <span>Dispositivo Móvil</span>
+                </td>
+                <td class="py-5 px-6 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500/20 text-cyan-300 font-display font-bold border border-cyan-400/40">
+                    1
+                  </span>
+                </td>
+                <td class="py-5 px-6 text-slate-300">
+                  Usar la cámara integrada para capturar y escanear los objetos en tiempo real desde el navegador web.
+                </td>
+              </tr>
+              <tr class="hover:bg-pink-500/5 transition">
+                <td class="py-5 px-6 font-semibold text-white flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-lg bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-400 shrink-0">
+                    🧠
+                  </span>
+                  <span>Programa de Machine Learning</span>
+                </td>
+                <td class="py-5 px-6 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-pink-500/20 text-pink-300 font-display font-bold border border-pink-400/40">
+                    1
+                  </span>
+                </td>
+                <td class="py-5 px-6 text-slate-300">
+                  Procesa y clasifica los objetos después de haber sido escaneados por la cámara del dispositivo móvil, generando la respuesta visual y sonora.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: DIAGRAMA DE FUNCIONAMIENTO Y ENTRADAS / PROCESAMIENTO / SALIDAS -->
+  <section id="diagrama" class="py-14 sm:py-20 border-t border-cyan-500/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-cyan-400 font-display text-xs tracking-widest uppercase font-bold">03 • Flujo Lógico del Sistema</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Diagrama de Funcionamiento</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base">Secuencia paso a paso desde el acceso web hasta la clasificación inteligente.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        
+        <!-- Columna Izquierda: Diagrama de Flujo Visual -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col items-center space-y-3">
+            
+            <!-- Nodo Inicio -->
+            <div class="px-8 py-2.5 rounded-full bg-gradient-to-r from-cyan-500/25 to-blue-500/25 border-2 border-cyan-400 text-cyan-200 font-display font-bold text-sm uppercase tracking-wider shadow-[0_0_15px_rgba(0,243,255,0.3)]">
+              Inicio
+            </div>
+
+            <div class="h-6 w-0.5 bg-cyan-400/60"></div>
+
+            <!-- Paso 1 -->
+            <div class="w-full max-w-md p-4 rounded-xl bg-slate-900/90 border border-slate-700 text-center">
+              <p class="text-white font-medium text-sm sm:text-base">Entrar en la página web desde tu dispositivo móvil</p>
+            </div>
+
+            <div class="h-6 w-0.5 bg-cyan-400/60"></div>
+
+            <!-- Paso 2 -->
+            <div class="px-7 py-2.5 rounded-full bg-slate-900 border border-blue-400/60 text-blue-300 font-semibold text-sm">
+              Inicio de análisis
+            </div>
+
+            <div class="h-6 w-0.5 bg-cyan-400/60"></div>
+
+            <!-- Paso 3 -->
+            <div class="w-full max-w-md p-4 rounded-xl bg-slate-900/90 border border-slate-700 text-center">
+              <p class="text-white font-medium text-sm sm:text-base">Tomar foto o escanear el objeto a clasificar</p>
+            </div>
+
+            <div class="h-6 w-0.5 bg-pink-400/70"></div>
+
+            <!-- Nodo Decisión -->
+            <div class="w-full max-w-md p-5 rounded-2xl bg-gradient-to-br from-pink-500/15 to-purple-600/15 border-2 border-pink-500/70 text-center shadow-[0_0_20px_rgba(255,0,229,0.2)]">
+              <span class="text-xs font-display uppercase tracking-wider text-pink-400 block mb-1">Evaluación del Modelo</span>
+              <p class="text-white font-bold text-sm sm:text-base">¿La imagen se encuentra en el modelo de Machine Learning?</p>
+            </div>
+
+            <!-- Bifurcación Sí / No -->
+            <div class="w-full max-w-lg grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
+              <!-- Rama SÍ -->
+              <div class="flex flex-col items-center">
+                <span class="px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold mb-2">SÍ SE ENCUENTRA</span>
+                <div class="w-full p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-center">
+                  <p class="text-emerald-200 text-sm font-medium">Imprimir en la página web qué objeto es (y decirlo en voz alta)</p>
+                </div>
+              </div>
+
+              <!-- Rama NO -->
+              <div class="flex flex-col items-center">
+                <span class="px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold mb-2">NO SE ENCUENTRA</span>
+                <div class="w-full p-4 rounded-xl bg-amber-950/30 border border-amber-500/50 text-center">
+                  <p class="text-amber-200 text-sm font-medium">Imprimir "Objeto no encontrado"</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-6 w-0.5 bg-cyan-400/60"></div>
+
+            <!-- Nodo Fin -->
+            <div class="px-10 py-2.5 rounded-full bg-gradient-to-r from-pink-500/25 to-cyan-500/25 border-2 border-pink-400 text-pink-200 font-display font-bold text-sm uppercase tracking-wider shadow-[0_0_15px_rgba(255,0,229,0.3)]">
+              Fin
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Entradas, Procesamiento y Salidas -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="cyber-card rounded-2xl p-6 border-l-4 border-l-cyan-400">
+            <span class="text-xs font-display uppercase tracking-widest text-cyan-400 font-bold">Fase 1 • Entradas (Input)</span>
+            <h3 class="text-xl font-bold text-white mt-1 mb-2">Cámara del Dispositivo Móvil</h3>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Captura en tiempo real el flujo de video o fotografía del entorno físico (billetes, puertas, personas u otros objetos) directamente desde el navegador del teléfono.
+            </p>
+          </div>
+
+          <div class="cyber-card rounded-2xl p-6 border-l-4 border-l-blue-500">
+            <span class="text-xs font-display uppercase tracking-widest text-blue-400 font-bold">Fase 2 • Procesamiento</span>
+            <h3 class="text-xl font-bold text-white mt-1 mb-2">Programa de Machine Learning</h3>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Analiza los patrones visuales de la imagen capturada comparándolos con las clases previamente entrenadas en el modelo de aprendizaje automático.
+            </p>
+          </div>
+
+          <div class="cyber-card rounded-2xl p-6 border-l-4 border-l-pink-500">
+            <span class="text-xs font-display uppercase tracking-widest text-pink-400 font-bold">Fase 3 • Salidas (Output)</span>
+            <h3 class="text-xl font-bold text-white mt-1 mb-2">Clasificación Visual y Sonora</h3>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              El programa de Machine Learning y el dispositivo móvil imprimen en pantalla la etiqueta de la clasificación ya procesada y la reproducen mediante voz sintetizada.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: PRUEBAS, RESULTADOS Y PROPUESTAS DE MEJORA -->
+  <section id="pruebas" class="py-14 sm:py-20 border-t border-cyan-500/15 bg-slate-950/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-pink-400 font-display text-xs tracking-widest uppercase font-bold">04 • Validación Experimental</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Pruebas, Resultados y Mejoras</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base">
+          Prototipo desplegado y probado en entorno real: <span class="text-cyan-400 font-mono">glittery-meringue-ab68c6.netlify.app</span> (ARI Assistant)
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <!-- Pruebas y Resultados -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8 space-y-6">
+          <h3 class="font-display text-xl font-bold text-cyan-300 border-b border-slate-800 pb-3">
+            Bitácora de Pruebas y Resultados
+          </h3>
+
+          <div>
+            <h4 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              ¿Qué pruebas realizaron?
+            </h4>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Se escanearon diversas categorías de prueba: <strong>billetes de $100, $50 y $20</strong>, <strong>personas (Hombre y Mujer)</strong> y objetos del entorno como una <strong>puerta</strong>, verificando tanto la detección en pantalla como la lectura en voz alta.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              ¿Funcionó como esperaban?
+            </h4>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Funcionó correctamente con una dificultad mínima debido a que ocasionalmente confundía ciertos objetos similares.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              ¿Qué dificultades tuvieron?
+            </h4>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Algunos billetes se reconocieron con una denominación distinta a la esperada; por ejemplo, un <strong>billete de $50 fue reconocido como de $200</strong> debido a similitudes cromáticas o de iluminación.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+              ¿Cómo solucionaron los problemas?
+            </h4>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Se <strong>mejoró y reentrenó el modelo de Machine Learning</strong> agregando mayor variedad de muestras y ángulos por cada cara del billete y objeto.
+            </p>
+          </div>
+        </div>
+
+        <!-- Propuestas de Mejora -->
+        <div class="cyber-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-xl font-bold text-pink-300 border-b border-slate-800 pb-3 mb-6">
+              Propuestas de Mejora a Futuro
+            </h3>
+
+            <div class="space-y-4">
+              <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/25 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-300 font-display font-bold flex items-center justify-center shrink-0 border border-cyan-400/40">1</span>
+                <div>
+                  <h4 class="text-white font-semibold text-base">Clasificación de Colores</h4>
+                  <p class="text-slate-400 text-sm mt-1">Implementar reconocimiento específico para clasificar los colores de ciertos objetos (excluyendo personas).</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-900/90 border border-blue-500/25 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-300 font-display font-bold flex items-center justify-center shrink-0 border border-blue-400/40">2</span>
+                <div>
+                  <h4 class="text-white font-semibold text-base">Catálogo de Objetos Más Amplio</h4>
+                  <p class="text-slate-400 text-sm mt-1">Expandir la base de entrenamiento para identificar decenas de objetos cotidianos con mayor precisión.</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-900/90 border border-pink-500/25 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-pink-500/20 text-pink-300 font-display font-bold flex items-center justify-center shrink-0 border border-pink-400/40">3</span>
+                <div>
+                  <h4 class="text-white font-semibold text-base">Aplicación Móvil Nativa</h4>
+                  <p class="text-slate-400 text-sm mt-1">Evolucionar la página web del modelo hacia una aplicación móvil dedicada para mayor rendimiento y uso sin conexión.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-cyan-500/10 to-pink-500/10 border border-cyan-400/25 text-xs sm:text-sm text-slate-300">
+            <strong class="text-cyan-300">Funcionalidad destacada en ARI Assistant:</strong> Permite entrenar nuevos billetes ($20, $50, $100, $200, $500), personas y objetos personalizados directamente desde la interfaz móvil.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: CONCLUSIÓN -->
+  <section id="conclusion" class="py-14 sm:py-20 border-t border-cyan-500/15">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="cyber-card rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <span class="text-cyan-400 font-display text-xs tracking-widest uppercase font-bold">05 • Reflexión Final</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2 mb-6">Conclusión del Proyecto</h2>
+
+        <div class="space-y-5 text-slate-300 text-base sm:text-lg leading-relaxed">
+          <p>
+            Durante el desarrollo de este proyecto, aprendimos a integrar tecnologías de desarrollo web con herramientas de inteligencia artificial y reconocimiento de imágenes. Aplicamos conocimientos sólidos en programación, utilizando <strong class="text-cyan-300">HTML, CSS y JavaScript</strong> para diseñar una interfaz intuitiva, además de integrar la lógica y las librerías necesarias para que la plataforma pudiera procesar y analizar una fotografía en tiempo real. Esto nos permitió comprender de forma práctica cómo transformar conceptos teóricos de la informática en una aplicación funcional y accesible para cualquier usuario.
+          </p>
+          <p>
+            La importancia de esta página web radica en su capacidad para agilizar la identificación de elementos y ofrecer soluciones prácticas en la vida diaria. Al automatizar el reconocimiento de objetos, la herramienta puede aplicarse en múltiples áreas, desde fines educativos hasta <strong class="text-pink-300">mejorar la accesibilidad digital</strong> o clasificar información visual con rapidez. Este proyecto demuestra cómo la tecnología actual puede ser aprovechada para resolver problemas cotidianos de manera eficiente e interactiva.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: INTEGRANTES DEL EQUIPO -->
+  <section id="equipo" class="py-14 sm:py-20 border-t border-cyan-500/15 bg-slate-950/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-cyan-400 font-display text-xs tracking-widest uppercase font-bold">06 • Desarrolladores</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Integrantes del Equipo</h2>
+        <p class="text-slate-400 mt-2 text-sm sm:text-base">CBTis No. 144 • 5°A Inteligencia Artificial - Matutino</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div class="cyber-card rounded-2xl p-5 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-display font-bold text-white text-lg mb-3 shadow-[0_0_15px_rgba(0,243,255,0.4)]">
+            DG
+          </div>
+          <h3 class="text-white font-semibold text-sm sm:text-base">David Yael Gutiérrez Moguel</h3>
+          <p class="text-cyan-400 text-xs mt-1">5°A IA • Matutino</p>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center font-display font-bold text-white text-lg mb-3 shadow-[0_0_15px_rgba(59,130,246,0.4)]">
+            AR
+          </div>
+          <h3 class="text-white font-semibold text-sm sm:text-base">Abner Leonardo Ruiz Gálvez</h3>
+          <p class="text-cyan-400 text-xs mt-1">5°A IA • Matutino</p>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center font-display font-bold text-white text-lg mb-3 shadow-[0_0_15px_rgba(255,0,229,0.4)]">
+            CN
+          </div>
+          <h3 class="text-white font-semibold text-sm sm:text-base">Cristian Eduardo Niños Molina</h3>
+          <p class="text-cyan-400 text-xs mt-1">5°A IA • Matutino</p>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-cyan-400 to-teal-500 flex items-center justify-center font-display font-bold text-slate-950 text-lg mb-3 shadow-[0_0_15px_rgba(0,243,255,0.4)]">
+            SC
+          </div>
+          <h3 class="text-white font-semibold text-sm sm:text-base">Samara Valeria Cundapi Solorzano</h3>
+          <p class="text-cyan-400 text-xs mt-1">5°A IA • Matutino</p>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 text-center sm:col-span-2 lg:col-span-1">
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center font-display font-bold text-white text-lg mb-3 shadow-[0_0_15px_rgba(255,0,229,0.4)]">
+            NG
+          </div>
+          <h3 class="text-white font-semibold text-sm sm:text-base">Nayver Davis Guzman López</h3>
+          <p class="text-cyan-400 text-xs mt-1">5°A IA • Matutino</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN INFERIOR DESTACADA: VIDEO EXPLICATIVO A LA IZQUIERDA Y DESCARGA PDF A LA DERECHA -->
+  <section id="recursos" class="py-16 sm:py-24 border-t border-cyan-500/30 bg-gradient-to-b from-[#070b14] to-[#04070d]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-pink-400 font-display text-xs tracking-widest uppercase font-bold">07 • Multimedia y Documentación</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-2">Recursos del Proyecto</h2>
+        <p class="text-slate-400 mt-2 text-sm sm:text-base">Mira la demostración en video o descarga el expediente completo en formato PDF.</p>
+      </div>
+
+      <!-- Dos tarjetas lado a lado (Grid de 2 columnas en escritorio/tablet) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+        
+        <!-- LADO IZQUIERDO: LINK DEL VIDEO EXPLICATIVO -->
+        <div class="cyber-card rounded-3xl p-7 sm:p-9 flex flex-col justify-between border-pink-500/40 hover:border-pink-400">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500/20 to-orange-500/20 border border-pink-400/50 flex items-center justify-center text-pink-400 mb-6 shadow-[0_0_20px_rgba(255,0,229,0.25)]">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <span class="text-xs font-display uppercase tracking-wider text-pink-400 font-bold">Demostración en Vivo</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-1 mb-3">Video Explicativo del Proyecto</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              Observa el funcionamiento real de <strong>ARI Assistant</strong> escaneando billetes, personas y objetos en tiempo real desde un dispositivo móvil.
+            </p>
+          </div>
+
+          <div>
+            <a 
+              href="https://www.instagram.com/reel/DgNzo9bySfy/?dmpr=MWcwemNhdGw4ZWUxcg==" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-orange-500 text-white font-display font-bold text-sm sm:text-base shadow-[0_0_25px_rgba(255,0,229,0.45)] hover:brightness-110 transition"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+              <span>Ver Video en Instagram</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- LADO DERECHO: DESCARGAR PDF DEL PROYECTO -->
+        <div class="cyber-card rounded-3xl p-7 sm:p-9 flex flex-col justify-between border-cyan-500/40 hover:border-cyan-400">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-400 mb-6 shadow-[0_0_20px_rgba(0,243,255,0.25)]">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <span class="text-xs font-display uppercase tracking-wider text-cyan-400 font-bold">Documentación Oficial</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-1 mb-3">Descargar Expediente PDF</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              Obtén el documento técnico completo del proyecto (<strong>expediente_IA_web.pdf</strong>) con objetivos, componentes, diagrama lógico, pruebas y conclusión.
+            </p>
+          </div>
+
+          <div>
+            <button 
+              id="btnDescargarPDF"
+              type="button"
+              onclick="descargarExpedientePDF()"
+              class="w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-display font-bold text-sm sm:text-base shadow-[0_0_25px_rgba(0,243,255,0.45)] hover:brightness-110 transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="textoBtnPDF">Descargar PDF del Proyecto</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Pie de página institucional -->
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs sm:text-sm text-slate-400 bg-[#04070d]">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-semibold text-slate-300">Centro de Bachillerato Tecnológico Industrial y de Servicios No. 144</p>
+      <p class="mt-1">5°A Inteligencia Artificial - Matutino • Automatiza Procesos con Inteligencia Artificial</p>
+      <p class="mt-2 text-cyan-400/80 font-display text-xs">I.A de Reconocimiento Artificiales — ARI Assistant</p>
+    </div>
+  </footer>
+
+  <!-- Notificación Toast Flotante (sin alert()) -->
+  <div id="toastNotificacion" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-2xl bg-slate-900 border border-cyan-400 text-cyan-200 shadow-[0_0_25px_rgba(0,243,255,0.35)] text-sm font-medium transition-all">
+    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+    <span id="toastMensaje">Descargando expediente_IA_web.pdf...</span>
+  </div>
+
+  <!-- Script para generación y descarga instantánea del PDF del expediente -->
+  <script>
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById('toastNotificacion');
+      const texto = document.getElementById('toastMensaje');
+      texto.textContent = mensaje;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 4000);
+    }
+
+    function descargarExpedientePDF() {
+      const btnTexto = document.getElementById('textoBtnPDF');
+      btnTexto.textContent = 'Generando PDF...';
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const marginLeft = 18;
+        const maxWidth = 174;
+        let y = 20;
+
+        function checkPage(extra = 12) {
+          if (y + extra > 278) {
+            doc.addPage();
+            y = 20;
+          }
+        }
+
+        function addHeading(title) {
+          checkPage(16);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.setTextColor(0, 119, 182);
+          doc.text(title, marginLeft, y);
+          y += 2;
+          doc.setDrawColor(0, 180, 216);
+          doc.setLineWidth(0.5);
+          doc.line(marginLeft, y, marginLeft + maxWidth, y);
+          y += 7;
+        }
+
+        function addParagraph(text, boldPrefix = '') {
+          doc.setFontSize(10.5);
+          doc.setTextColor(35, 45, 60);
+          const fullText = boldPrefix ? `${boldPrefix} ${text}` : text;
+          const lines = doc.splitTextToSize(fullText, maxWidth);
+          checkPage(lines.length * 5.2 + 4);
+          doc.setFont('helvetica', 'normal');
+          doc.text(lines, marginLeft, y);
+          y += lines.length * 5.2 + 3;
+        }
+
+        // Encabezado Institucional
+        doc.setFillColor(10, 20, 40);
+        doc.rect(0, 0, 210, 42, 'F');
+        doc.setTextColor(0, 243, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(17);
+        doc.text('I.A de Reconocimiento Artificiales (ARI Assistant)', marginLeft, 17);
+
+        doc.setTextColor(230, 240, 255);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Centro de Bachillerato Tecnologico Industrial y de Servicios No. 144', marginLeft, 25);
+        doc.text('5°A Inteligencia Artificial - Matutino | Automatiza Procesos con Inteligencia Artificial', marginLeft, 32);
+
+        y = 52;
+
+        // Integrantes
+        addHeading('Integrantes del Equipo');
+        const integrantes = [
+          '• David Yael Gutierrez Moguel',
+          '• Abner Leonardo Ruiz Galvez',
+          '• Cristian Eduardo Ninos Molina',
+          '• Samara Valeria Cundapi Solorzano',
+          '• Nayver Davis Guzman Lopez'
+        ];
+        integrantes.forEach(item => addParagraph(item));
+
+        // Descripción del Proyecto
+        addHeading('Descripcion del Proyecto');
+        addParagraph('En una pagina web que detecta objetos como puertas, billetes, personas, balones, etc. Con Machine Learning le dice al usuario que objeto es.', '¿En que consiste el proyecto?:');
+        addParagraph('Clasificar o detectar objetos de manera rapida e interactiva.', '¿Que problema o necesidad busca resolver?:');
+        addParagraph('Clasificar y detectar todo tipo de objetos.', '¿Cual es su objetivo?:');
+        addParagraph('Por medio de la camara de un dispositivo movil y un programa de Machine Learning, escanea el objeto para saber y decir que objeto es, tanto con texto como diciendo su nombre.', '¿Como funciona?:');
+
+        // Materiales y Componentes
+        addHeading('Lista de Materiales y Componentes');
+        addParagraph('Cantidad: 1 | Funcion: Usar la camara para escanear los objetos.', '1. Dispositivo Movil:');
+        addParagraph('Cantidad: 1 | Funcion: Clasifica los objetos despues de haber sido escaneados por la camara del Dispositivo Movil.', '2. Programa de Machine Learning:');
+
+        // Diagrama y Entradas/Salidas
+        addHeading('Diagrama de Funcionamiento y Entradas/Salidas');
+        addParagraph('Inicio -> Entrar en la pagina web desde tu dispositivo movil -> Inicio de analisis -> Tomar foto del objeto a clasificar -> Evaluacion: ¿La imagen se encuentra en el modelo de Machine Learning? -> Si: Imprimir en la pagina web que objeto es / No: Imprimir objeto no encontrado -> Fin.');
+        addParagraph('Camara del dispositivo movil.', 'Entradas:');
+        addParagraph('Programa de Machine Learning para la clasificacion.', 'Procesamiento:');
+        addParagraph('Programa de Machine Learning y dispositivo movil (imprime y anuncia la clasificacion ya procesada).', 'Salidas:');
+
+        // Pruebas y Resultados
+        addHeading('Pruebas, Resultados y Propuestas de Mejora');
+        addParagraph('Se escanearon billetes de $100, $50 y $20, Personas (Hombre y Mujer) y una Puerta en la app web ARI Assistant (glittery-meringue-ab68c6.netlify.app).', 'Pruebas realizadas:');
+        addParagraph('Funciono correctamente con una dificultad minima debido a que confundia algunos objetos (por ejemplo, el billete de $50 lo reconocio como de $200). Se soluciono mejorando y reentrenando el modelo de Machine Learning.', 'Resultados y solucion:');
+        addParagraph('1) Clasificar los colores de ciertos objetos (no personas). 2) Tener un catalogo de objetos mas amplio. 3) Volver la pagina web del modelo en una aplicacion movil.', 'Propuestas de mejora:');
+
+        // Conclusión
+        addHeading('Conclusion');
+        addParagraph('Durante el desarrollo de este proyecto, aprendimos a integrar tecnologias de desarrollo web con herramientas de inteligencia artificial y reconocimiento de imagenes. Aplicamos conocimientos solidos en programacion, utilizando HTML, CSS y JavaScript para disenar una interfaz intuitiva, ademas de integrar la logica y las librerias necesarias para que la plataforma pudiera procesar y analizar una fotografia en tiempo real.');
+        addParagraph('La importancia de esta pagina web radica en su capacidad para agilizar la identificacion de elementos y ofrecer soluciones practicas en la vida diaria, desde fines educativos hasta mejorar la accesibilidad digital.');
+
+        // Video
+        addHeading('Video Explicativo del Proyecto');
+        addParagraph('https://www.instagram.com/reel/DgNzo9bySfy/?dmpr=MWcwemNhdGw4ZWUxcg==');
+
+        doc.save('expediente_IA_web.pdf');
+        mostrarToast('¡Descarga completada: expediente_IA_web.pdf!');
+      } catch (error) {
+        mostrarToast('No se pudo generar el PDF en este navegador.');
+      } finally {
+        setTimeout(() => {
+          btnTexto.textContent = 'Descargar PDF del Proyecto';
+        }, 1200);
+      }
+    }
+  </script>
+</body>
+</html>
